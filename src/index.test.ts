@@ -15,6 +15,7 @@ import {
   clv,
   parlayAnalysis,
   removeVig,
+  removeMarketVig,
   convertOdds,
   expectedValue,
   ownershipLeverage,
@@ -323,6 +324,30 @@ describe('kelly-js: Kelly Criterion & Sports Betting Analytics', () => {
 
     it('rejects the old vigRemoval boolean (was a false no-vig copy)', () => {
       expect(() => convertOdds(-110, true)).toThrow(TypeError);
+    });
+  });
+
+  describe('removeMarketVig()', () => {
+    it('returns normalized home/draw/away probabilities in quoted order', () => {
+      const { probabilities, vig } = removeMarketVig([100, 200, 300]);
+      expect(vig).toBeCloseTo(1 / 12, 12);
+      [6 / 13, 4 / 13, 3 / 13].forEach((expected, index) => {
+        expect(probabilities[index]).toBeCloseTo(expected, 12);
+      });
+      expect(probabilities.reduce((sum, p) => sum + p, 0)).toBeCloseTo(1, 12);
+    });
+
+    it('supports fair and underround books with any number of outcomes', () => {
+      expect(removeMarketVig([300, 300, 300, 300])).toEqual({
+        probabilities: [0.25, 0.25, 0.25, 0.25], vig: 0,
+      });
+      expect(removeMarketVig([400, 400, 400]).vig).toBeCloseTo(-0.4);
+    });
+
+    it('rejects incomplete markets and invalid quotes', () => {
+      for (const odds of [[], [-110], [100, 200, 0], [100, NaN]]) {
+        expect(() => removeMarketVig(odds)).toThrow(RangeError);
+      }
     });
   });
 

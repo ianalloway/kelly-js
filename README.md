@@ -135,6 +135,7 @@ toDecimal(american)
 toAmerican(decimal)
 convertOdds(american, oppositeOdds?)  // pass opposite side for real noVigProbability
 removeVig(side1, side2)
+removeMarketVig([100, 200, 300]) // home/draw/away: probabilities [6/13, 4/13, 3/13], vig 1/12
 ```
 
 ### Expected value & break-even helpers
