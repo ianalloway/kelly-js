@@ -237,6 +237,25 @@ export function convertOdds(
 }
 
 /**
+ * Proportionally remove vig from a complete set of mutually exclusive outcomes.
+ * Probabilities follow the original American odds order and retain full precision.
+ * Vig is the summed implied probability minus one (negative for an underround).
+ */
+export function removeMarketVig(
+  americanOdds: ReadonlyArray<number>
+): { probabilities: number[]; vig: number } {
+  if (americanOdds.length < 2) {
+    throw new RangeError('supply prices for at least two outcomes');
+  }
+  const implied = Array.from(americanOdds, impliedProb);
+  const total = implied.reduce((sum, probability) => sum + probability, 0);
+  if (!(total > 0)) {
+    throw new RangeError('combined implied probabilities must be positive');
+  }
+  return { probabilities: implied.map(probability => probability / total), vig: total - 1 };
+}
+
+/**
  * Remove the vig from a two-sided market to get true probabilities.
  * @param side1 American odds for side 1
  * @param side2 American odds for side 2
@@ -246,16 +265,10 @@ export function removeVig(
   side1: number,
   side2: number
 ): { prob1: number; prob2: number; vig: number } {
-  const p1 = impliedProb(side1);
-  const p2 = impliedProb(side2);
-  const total = p1 + p2;
-  if (!(total > 0)) {
-    throw new RangeError('combined implied probabilities must be positive');
-  }
-  const vig = total - 1;
+  const { probabilities, vig } = removeMarketVig([side1, side2]);
   return {
-    prob1: Math.round((p1 / total) * 10000) / 10000,
-    prob2: Math.round((p2 / total) * 10000) / 10000,
+    prob1: Math.round(probabilities[0] * 10000) / 10000,
+    prob2: Math.round(probabilities[1] * 10000) / 10000,
     vig: Math.round(vig * 10000) / 10000,
   };
 }
