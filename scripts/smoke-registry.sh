@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-version="$(node -p "require('${repo_dir}/package.json').version")"
+version="${EXPECTED_VERSION:-$(node -p "require('${repo_dir}/package.json').version")}"
 spec="${1:-@ianalloway/kelly-js@${version}}"
 smoke_dir="$(mktemp -d)"
 trap 'rm -rf "$smoke_dir"' EXIT

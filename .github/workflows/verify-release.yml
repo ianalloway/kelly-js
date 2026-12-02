@@ -1,0 +1,61 @@
+name: Verify npm release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published GitHub release tag, for example v1.2.0
+        required: true
+        type: string
+      check_registry:
+        description: Also smoke-test this exact version from the public npm registry
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Check out the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF" == "refs/heads/main" ]] || { echo "::error::Run the verifier from main."; exit 1; }
+          [[ "$RELEASE_TAG" == v[0-9]* ]] || { echo "::error::Select a version tag."; exit 1; }
+          published_tag=$(gh release view "$RELEASE_TAG" --json tagName,isDraft --jq 'select(.isDraft == false) | .tagName')
+          [[ "$published_tag" == "$RELEASE_TAG" ]] || { echo "::error::Expected a published release."; exit 1; }
+          git worktree add --detach "$RUNNER_TEMP/release" "refs/tags/$RELEASE_TAG"
+          cd "$RUNNER_TEMP/release"
+          version=$(node -p "require('./package.json').version")
+          [[ "v$version" == "$RELEASE_TAG" ]] || { echo "::error::Tag and package.json version differ."; exit 1; }
+          echo "EXPECTED_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build, test and pack the tagged source
+        working-directory: ${{ runner.temp }}/release
+        run: |
+          npm install --ignore-scripts --legacy-peer-deps --no-package-lock
+          npm run prepublishOnly
+          npm pack --ignore-scripts --pack-destination "$RUNNER_TEMP"
+
+      - name: Smoke-test the tagged tarball
+        run: bash scripts/smoke-registry.sh "$RUNNER_TEMP/ianalloway-kelly-js-$EXPECTED_VERSION.tgz"
+
+      - name: Smoke-test the exact public version
+        if: inputs.check_registry
+        run: bash scripts/smoke-registry.sh
