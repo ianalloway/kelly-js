@@ -145,12 +145,11 @@ export interface LineShopResult {
 
 /**
  * Convert American odds to implied probability (includes vig).
+ * @throws {RangeError} if the odds are not finite or lie strictly between -100 and +100
  * @example impliedProb(-110) // 0.5238
  */
 export function impliedProb(american: number): number {
-  if (!Number.isFinite(american) || american === 0) {
-    throw new RangeError('american odds must be a finite non-zero number');
-  }
+  assertAmericanOdds(american, 'American odds');
   if (american > 0) return 100 / (american + 100);
   return Math.abs(american) / (Math.abs(american) + 100);
 }
@@ -171,12 +170,11 @@ export function fromImpliedProb(probability: number): number {
 
 /**
  * Convert American odds to decimal odds.
+ * @throws {RangeError} if the odds are not finite or lie strictly between -100 and +100
  * @example toDecimal(-110) // 1.909
  */
 export function toDecimal(american: number): number {
-  if (!Number.isFinite(american) || american === 0) {
-    throw new RangeError('American odds must be a finite non-zero number');
-  }
+  assertAmericanOdds(american, 'American odds');
   if (american > 0) return american / 100 + 1;
   return 100 / Math.abs(american) + 1;
 }
@@ -291,9 +289,7 @@ export function kelly(winProbability: number, americanOdds: number): KellyResult
   if (!Number.isFinite(winProbability) || winProbability <= 0 || winProbability >= 1) {
     throw new RangeError('winProbability must be a finite number between 0 and 1 exclusive');
   }
-  if (!Number.isFinite(americanOdds) || americanOdds === 0) {
-    throw new RangeError('americanOdds must be a finite non-zero number');
-  }
+  assertAmericanOdds(americanOdds);
 
   const b = toDecimal(americanOdds) - 1; // net odds (profit per unit staked)
   const p = winProbability;
@@ -551,6 +547,20 @@ function assertWinProbability(probability: number, label = 'probability'): void 
 function assertDecimalOdds(decimalOdds: number): void {
   if (!Number.isFinite(decimalOdds) || decimalOdds <= 1) {
     throw new RangeError('decimalOdds must be a finite number greater than 1');
+  }
+}
+
+/**
+ * Validate American odds (≤ -100 or ≥ +100).
+ *
+ * No real price falls strictly between -100 and +100: even money is ±100,
+ * underdogs are +100 or longer and favorites -100 or shorter. The conversion
+ * formulas would otherwise turn such a value into the opposite side of the
+ * market (-50 would become decimal 3.0, a +200 underdog).
+ */
+function assertAmericanOdds(odds: number, label = 'americanOdds'): void {
+  if (!Number.isFinite(odds) || Math.abs(odds) < 100) {
+    throw new RangeError(`${label} must be a finite number <= -100 or >= +100`);
   }
 }
 
@@ -1033,9 +1043,7 @@ export function expectedValue(
  * minEdge(+150, 0.10)  // 0.04     — need 4 pts above implied for 10% EV
  */
 export function minEdge(americanOdds: number, targetEv = 0): number {
-  if (!Number.isFinite(americanOdds) || americanOdds === 0) {
-    throw new RangeError('americanOdds must be a finite non-zero number');
-  }
+  assertAmericanOdds(americanOdds);
   if (!Number.isFinite(targetEv)) {
     throw new RangeError('targetEv must be a finite number');
   }
@@ -1062,9 +1070,7 @@ export function minEdge(americanOdds: number, targetEv = 0): number {
  * stakeForTargetProfit(+150, 75)  // 50  — risk $50 to win $75 at +150
  */
 export function stakeForTargetProfit(americanOdds: number, targetProfit: number): number {
-  if (!Number.isFinite(americanOdds) || americanOdds === 0) {
-    throw new RangeError('americanOdds must be a finite non-zero number');
-  }
+  assertAmericanOdds(americanOdds);
   if (!Number.isFinite(targetProfit) || targetProfit <= 0) {
     throw new RangeError('targetProfit must be a positive finite number');
   }
@@ -1214,6 +1220,9 @@ export function betPnL(stake: number, americanOdds: number, result: 'win' | 'los
   if (!Number.isFinite(stake) || stake <= 0) {
     throw new RangeError('stake must be a positive finite number');
   }
+  // Checked for every result, not only wins: a settled loss or push with an
+  // impossible price is still a bad record.
+  assertAmericanOdds(americanOdds);
   if (result !== 'win' && result !== 'loss' && result !== 'push') {
     throw new RangeError("result must be 'win', 'loss', or 'push'");
   }
@@ -1508,9 +1517,7 @@ export function simulateGrowth(
   if (!Number.isFinite(winProbability) || winProbability <= 0 || winProbability >= 1) {
     throw new RangeError('winProbability must be a finite number between 0 and 1 exclusive');
   }
-  if (!Number.isFinite(americanOdds) || americanOdds === 0) {
-    throw new RangeError('americanOdds must be a finite non-zero number');
-  }
+  assertAmericanOdds(americanOdds);
   if (betsPerPath < 1 || !Number.isInteger(betsPerPath)) {
     throw new RangeError('betsPerPath must be a positive integer');
   }
@@ -1886,9 +1893,7 @@ export function kellyGrowthRate(
   if (!Number.isFinite(winProbability) || winProbability <= 0 || winProbability >= 1) {
     throw new RangeError('winProbability must be a finite number between 0 and 1 exclusive');
   }
-  if (!Number.isFinite(americanOdds) || americanOdds === 0) {
-    throw new RangeError('americanOdds must be a finite non-zero number');
-  }
+  assertAmericanOdds(americanOdds);
   if (!Number.isFinite(fraction) || fraction < 0 || fraction >= 1) {
     throw new RangeError('fraction must be a finite number in [0, 1)');
   }

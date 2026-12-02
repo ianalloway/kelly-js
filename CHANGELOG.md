@@ -5,6 +5,18 @@ Notable changes to `@ianalloway/kelly-js`. Format loosely follows
 
 ## [Unreleased]
 
+### Fixed
+
+- American odds strictly between -100 and +100 now throw a `RangeError`
+  wherever American odds are accepted. No real price falls in that range, and
+  the conversions used to read such a value as the other side of the market:
+  `toDecimal(-50)` returned `3` (a +200 underdog), so `kelly(0.6, -50)`
+  recommended staking 40% of the bankroll at +80% EV. Even money is still
+  accepted as either `+100` or `-100`.
+- `betPnL()`, and so `bankrollStats()` and `drawdownPeriods()`, now checks the
+  odds of losses and pushes as well as wins. Before, a loss or push at odds of
+  `0`, `NaN` or `50` was accepted.
+
 ## [1.2.0] - 2026-09-29
 
 **Upgrading from 1.0.0?** 1.1.0 was never published to npm, so also read the
