@@ -30,20 +30,23 @@ console.log(stats.maxDrawdown);
 ## Install
 
 ```bash
-npm install @ianalloway/kelly-js  # Published registry version (currently 1.0.0)
-
-# To use the v1.2.0 examples while the npm release is pending:
-npm install github:ianalloway/kelly-js#v1.2.0
+npm install @ianalloway/kelly-js
 ```
 
-Package page: [npmjs.com/package/@ianalloway/kelly-js](https://www.npmjs.com/package/@ianalloway/kelly-js)
+The [1.2.0 npm release](https://www.npmjs.com/package/@ianalloway/kelly-js/v/1.2.0)
+requires Node.js 22.18.0 or newer. To reproduce the example above, run
+`npm install @ianalloway/kelly-js@1.2.0`.
 
-The examples below use features introduced in v1.2.0. Once that version appears
-on npm, you can install it with `npm install @ianalloway/kelly-js@^1.2.0`.
-The npm version badge above tracks the registry release, which can lag behind
-the Git tag until the publish workflow succeeds.
+`removeMarketVig`, `clvByBook`, `drawdownPeriods`, and the
+[portfolio exposure changes](#portfolio-exposure) were added after 1.2.0.
+To build those examples from source:
 
-`dist/` is gitignored; a `prepare` script runs `tsc` on install so the package entrypoints resolve. From a checkout: `npm install && npm run build`.
+```bash
+git clone https://github.com/ianalloway/kelly-js.git
+cd kelly-js
+npm install --legacy-peer-deps
+npm run build
+```
 
 ## API highlights
 
@@ -135,7 +138,7 @@ toDecimal(american)
 toAmerican(decimal)
 convertOdds(american, oppositeOdds?)  // pass opposite side for real noVigProbability
 removeVig(side1, side2)
-removeMarketVig([100, 200, 300]) // home/draw/away: probabilities [6/13, 4/13, 3/13], vig 1/12
+removeMarketVig([100, 200, 300]) // main only, home/draw/away: probabilities [6/13, 4/13, 3/13], vig 1/12
 ```
 
 ### Expected value & break-even helpers
@@ -160,7 +163,7 @@ clvSummary(bets)
 rollingClvSummary(bets, windowSize)  // contiguous window summaries over a season
 ```
 
-Compare ticket prices across sportsbooks with `clvByBook`. Each result includes
+On `main`, compare ticket prices across sportsbooks with `clvByBook`. Each result includes
 the book name, bet count, average CLV, beat-close rate, and verdict. Results
 follow the books' first appearance in the journal. Names are case-sensitive
 and surrounding whitespace is ignored.
@@ -183,7 +186,7 @@ betPnL(stake, americanOdds, result)
 bankrollStats(bets, startingBankroll?)
 ```
 
-Use `drawdownPeriods(bets, startingBankroll)` to find when each losing stretch began, reached its lowest balance, and recovered. Pass settled bets in chronological order. Positions count settled bets, with zero representing the initial balance. A drawdown that is still open has `recoveredAfterBet: null`.
+On `main`, use `drawdownPeriods(bets, startingBankroll)` to find when each losing stretch began, reached its lowest balance, and recovered. Pass settled bets in chronological order. Positions count settled bets, with zero representing the initial balance. A drawdown that is still open has `recoveredAfterBet: null`.
 
 ```ts
 import { drawdownPeriods } from '@ianalloway/kelly-js';
@@ -272,8 +275,8 @@ stackBonus(qbProj, receiverProj, correlation?)   // DFS game-stack correlation b
 
 ## Portfolio exposure
 
-`kellyPortfolio(bets, maxExposure)` scales the selected bets under one bankroll
-cap. `maxExposure` must be a finite number from `0` to `1`; `0` produces zero
+The following exposure and rounding rules apply to `kellyPortfolio` on `main`.
+It scales the selected bets under one bankroll cap. `maxExposure` must be a finite number from `0` to `1`; `0` produces zero
 stakes. Per-bet multipliers must be finite and non-negative. Fractions are
 rounded to four decimal places without exceeding the cap.
 
@@ -314,12 +317,13 @@ and uses each tag’s own prepublish checks starting with v1.1.0.
 The [v1.0.0 release history](CHANGELOG.md#100---2026-09-04) explains why
 the first Git tag and first npm tarball have different source.
 
-For v1.2.0, run these in order, waiting for each check to succeed:
+For a new release, set `RELEASE_TAG` to the version tag to publish and run these
+commands in order, waiting for each check to succeed:
 
 ```bash
-gh workflow run verify-release.yml --ref main -f tag=v1.2.0 -f check_registry=false
-gh workflow run publish.yml --ref v1.2.0
-gh workflow run verify-release.yml --ref main -f tag=v1.2.0 -f check_registry=true
+gh workflow run verify-release.yml --ref main -f tag="$RELEASE_TAG" -f check_registry=false
+gh workflow run publish.yml --ref "$RELEASE_TAG"
+gh workflow run verify-release.yml --ref main -f tag="$RELEASE_TAG" -f check_registry=true
 ```
 
 The first command rebuilds and smoke-tests the tagged tarball. The second
@@ -334,7 +338,7 @@ empty for this workflow. The workflow has OIDC
 
 If npm rejects the upload with E403 or E404, a package owner can inspect the
 configured identity with `npm trust list @ianalloway/kelly-js` while signed in.
-After retrying v1.2.0, run `npm view @ianalloway/kelly-js@1.2.0 version`
+To check the published 1.2.0 release, run `npm view @ianalloway/kelly-js@1.2.0 version`
 to confirm the registry serves that exact version.
 
 ## Links
