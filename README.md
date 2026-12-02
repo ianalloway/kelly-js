@@ -306,14 +306,34 @@ bash scripts/smoke-registry.sh  # Clean-install the exact package version from n
 
 ## Publishing
 
-Releases go out via [`.github/workflows/publish.yml`](.github/workflows/publish.yml) on `release` or `workflow_dispatch`.
+Publishing a GitHub release starts the [npm workflow](.github/workflows/publish.yml).
+When recovering a release, publish from its original tag. npm records the
+workflow's Git ref and commit as the source in its provenance statement.
+The [read-only verifier](.github/workflows/verify-release.yml) runs on main
+so even older tags can use the current clean-install check.
+
+For v1.2.0, run these in order, waiting for each check to succeed:
+
+```bash
+gh workflow run verify-release.yml --ref main -f tag=v1.2.0 -f check_registry=false
+gh workflow run publish.yml --ref v1.2.0
+gh workflow run verify-release.yml --ref main -f tag=v1.2.0 -f check_registry=true
+```
+
+The first command rebuilds and smoke-tests the tagged tarball. The second
+runs the workflow recorded at the tag and uploads that version. The last
+command also installs and tests the exact version from the public registry.
 
 Publishing uses npm Trusted Publishing. The package's Trusted Publisher must
 match GitHub owner `ianalloway`, repository `kelly-js`, workflow filename
-`publish.yml`, and permit direct `npm publish`. The workflow has OIDC
+`publish.yml`, and permit direct `npm publish`. Leave the environment name
+empty for this workflow. The workflow has OIDC
 `id-token: write` permission and verifies a clean registry install after upload.
 
-Until that publish succeeds, install from npm may still resolve an older version than `main` carries.
+If npm rejects the upload with E403 or E404, a package owner can inspect the
+configured identity with `npm trust list @ianalloway/kelly-js` while signed in.
+After retrying v1.2.0, run `npm view @ianalloway/kelly-js@1.2.0 version`
+to confirm the registry serves that exact version.
 
 ## Links
 
