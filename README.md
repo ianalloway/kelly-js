@@ -310,7 +310,9 @@ Publishing a GitHub release starts the [npm workflow](.github/workflows/publish.
 When recovering a release, publish from its original tag. npm records the
 workflow's Git ref and commit as the source in its provenance statement.
 The [read-only verifier](.github/workflows/verify-release.yml) runs on main
-so even older tags can use the current clean-install check.
+and uses each tag’s own prepublish checks starting with v1.1.0.
+The [v1.0.0 release history](CHANGELOG.md#100---2026-09-04) explains why
+the first Git tag and first npm tarball have different source.
 
 For v1.2.0, run these in order, waiting for each check to succeed:
 
