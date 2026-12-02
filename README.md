@@ -306,11 +306,15 @@ bash scripts/smoke-registry.sh  # Clean-install the exact package version from n
 
 ## Publishing
 
-Releases go out via [`.github/workflows/publish.yml`](.github/workflows/publish.yml) on `release` or `workflow_dispatch`.
+Publishing a GitHub release starts the [npm workflow](.github/workflows/publish.yml).
+To retry a release, select its original tag, for example
+`gh workflow run publish.yml --ref v1.2.0`. GitHub runs the workflow stored
+at that tag. Its source and `package.json` must match the version being published.
 
 Publishing uses npm Trusted Publishing. The package's Trusted Publisher must
 match GitHub owner `ianalloway`, repository `kelly-js`, workflow filename
-`publish.yml`, and permit direct `npm publish`. The workflow has OIDC
+`publish.yml`, and permit direct `npm publish`. Leave the environment name
+empty for this workflow. The workflow has OIDC
 `id-token: write` permission and verifies a clean registry install after upload.
 
 Until that publish succeeds, install from npm may still resolve an older version than `main` carries.

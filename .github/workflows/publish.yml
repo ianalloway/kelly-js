@@ -24,6 +24,14 @@ jobs:
           package-manager-cache: false
           registry-url: "https://registry.npmjs.org"
 
+      - name: Verify the release tag matches package.json
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF" != "refs/tags/v$version" ]]; then
+            echo "::error::Expected refs/tags/v$version, got $GITHUB_REF. Select the release tag when retrying."
+            exit 1
+          fi
+
       - name: Ensure npm supports Trusted Publishing (>= 11.5.1)
         run: npm install -g npm@latest && npm --version
 
@@ -40,8 +48,8 @@ jobs:
       - name: Verify clean install from npm
         run: bash scripts/smoke-registry.sh
 
-      - name: Explain publish auth failures
+      - name: Explain registry authorization errors
         if: failure() && steps.npm_publish.outcome == 'failure'
         run: |
-          echo "::error::Publish failed. Check npmjs.com package Settings, Trusted Publisher, GitHub Actions:"
-          echo "::error::  repo ianalloway/kelly-js, workflow file publish.yml"
+          echo "::notice::If npm rejected the upload with E403 or E404, check the Trusted Publisher in the package settings."
+          echo "::notice::This workflow uses GitHub Actions, owner ianalloway, repository kelly-js, workflow publish.yml, and no environment. Its npm command is direct publish."
