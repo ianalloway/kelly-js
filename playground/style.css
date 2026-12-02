@@ -1,0 +1,31 @@
+:root { color-scheme: light; font: 100%/1.55 Inter, system-ui, sans-serif; color: #172f2b; background: #f4f3ed; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1100px; padding: 0 clamp(20px, 5vw, 64px) 32px; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 23px 0; border-bottom: 1px solid #c6cfc5; }
+a { color: inherit; text-underline-offset: 4px; }
+.brand { font: 700 1.2rem "IBM Plex Mono", ui-monospace, monospace; text-decoration: none; }
+main { margin-top: clamp(28px, 6vw, 70px); }
+h1,h2,p,dl,dd { margin: 0; }
+h1 { font-size: clamp(2.7rem, 6.5vw, 5rem); letter-spacing: -.065em; line-height: 1.02; }
+.intro { max-width: 670px; margin: 16px 0 30px; font-size: 1.1rem; }
+.grid { display: grid; grid-template-columns: .92fr 1.08fr; }
+.inputs,.result { padding: clamp(22px, 4vw, 38px); }
+.inputs { background: #fffefa; border: 1px solid #c6cfc5; border-radius: 16px 0 0 16px; }
+.result { color: #fffef9; background: #123e35; border-radius: 0 16px 16px 0; }
+h2 { font-size: 1.22rem; font-weight: 650; }
+label { display: block; margin: 19px 0 5px; font-weight: 575; }
+input { width: 100%; border: 1px solid #96a49a; border-radius: 6px; padding: 8px 12px; color: inherit; background: #fff; font: 1.1rem/1.5 "IBM Plex Mono", ui-monospace, monospace; }
+input:focus-visible,a:focus-visible { outline: 3px solid #268868; outline-offset: 3px; }
+small { display: block; color: #52665c; margin-top: 4px; }
+.amount { margin-top: 16px; color: #c5f28c; font-size: clamp(2.7rem, 6vw, 4.1rem); letter-spacing: -.055em; line-height: 1.05; overflow-wrap: anywhere; }
+#full-share { margin-top: 6px; color: #d3e9db; }
+dl { margin: 24px 0 17px; }
+dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #467064; }
+dd { text-align: right; font-weight: 650; }
+#explanation,.note { font-size: .95rem; }
+.note { color: #52665c; max-width: 720px; margin-top: 18px; }
+@media (max-width: 650px) {
+  .grid { grid-template-columns: 1fr; }
+  .inputs { border-radius: 12px 12px 0 0; }
+  .result { border-radius: 0 0 12px 12px; }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "kelly-js-playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild app.js --bundle --minify --outfile=dist/app.js && cp index.html style.css dist/"
+  },
+  "dependencies": {
+    "@ianalloway/kelly-js": "1.2.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

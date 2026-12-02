@@ -8,7 +8,7 @@
 [![CI](https://github.com/ianalloway/kelly-js/actions/workflows/ci.yml/badge.svg)](https://github.com/ianalloway/kelly-js/actions/workflows/ci.yml)
 [![Vitest](https://img.shields.io/badge/tested%20with-Vitest-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
 
-**npm:** [@ianalloway/kelly-js](https://www.npmjs.com/package/@ianalloway/kelly-js) · **repo:** [github.com/ianalloway/kelly-js](https://github.com/ianalloway/kelly-js)
+**[Try the Kelly calculator in your browser](https://ianalloway.github.io/kelly-js/)** to compare full and half Kelly for a hypothetical bankroll. The calculator uses the [published npm package](https://www.npmjs.com/package/@ianalloway/kelly-js/v/1.2.0).
 
 ```ts
 import { kelly, clv, bankrollStats } from '@ianalloway/kelly-js';
