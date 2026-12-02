@@ -31,8 +31,12 @@ assert.equal(kelly(0.58, -110).fraction, 0.118);
 assert.equal(kelly(0.58, -110).halfDollars(1000), 59);
 assert.equal(clv(-108, -115).verdict, 'positive');
 assert.equal(bankrollStats([{ stake: 100, americanOdds: -110, result: 'win' }], 1000).totalBets, 1);
-const slate = simultaneousKelly([{ probability: 0.55, decimalOdds: toDecimal(-110) }]);
-assert.equal(slate.method, 'exact');
-assert.equal(slate.fractions.length, 1);
+// The simultaneous-bet API was added in 1.2.0.
+const [major, minor] = pkg.version.split('.').map(Number);
+if (major > 1 || (major === 1 && minor >= 2)) {
+  const slate = simultaneousKelly([{ probability: 0.55, decimalOdds: toDecimal(-110) }]);
+  assert.equal(slate.method, 'exact');
+  assert.equal(slate.fractions.length, 1);
+}
 console.log(`Verified clean install of @ianalloway/kelly-js@${pkg.version}`);
 NODE
