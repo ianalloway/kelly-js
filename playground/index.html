@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Explore how win probability and American odds change full- and half-Kelly stakes using the published kelly-js package.">
+  <title>Kelly calculator · kelly-js</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header><a class="brand" href="https://github.com/ianalloway/kelly-js">kelly-js</a><a href="https://www.npmjs.com/package/@ianalloway/kelly-js/v/1.2.0">npm v1.2.0 ↗</a></header>
+  <main>
+    <h1>Kelly calculator</h1>
+    <p class="intro">Change the estimated win probability or the price to see how much of a hypothetical bankroll the Kelly formula would allocate.</p>
+    <div class="grid">
+      <section class="inputs" aria-labelledby="inputs-heading">
+        <h2 id="inputs-heading">Your scenario</h2>
+        <label for="probability">Estimated win probability (%)</label>
+        <input id="probability" type="number" min="0" max="100" step="any" value="58">
+        <label for="odds">American odds</label>
+        <input id="odds" type="number" step="1" value="-110" aria-describedby="odds-hint">
+        <small id="odds-hint">Use −100 or lower, or +100 or higher.</small>
+        <label for="bankroll">Hypothetical bankroll (USD)</label>
+        <input id="bankroll" type="number" min="0" step="any" value="1000">
+      </section>
+      <section class="result" aria-labelledby="result-heading" aria-live="polite">
+        <h2 id="result-heading">Full Kelly</h2>
+        <p class="amount" id="full-amount">—</p>
+        <p id="full-share">—</p>
+        <dl>
+          <div><dt>Half Kelly</dt><dd id="half">—</dd></div>
+          <div><dt>Break-even probability</dt><dd id="break-even">—</dd></div>
+        </dl>
+        <p id="explanation"></p>
+      </section>
+    </div>
+    <noscript>Enable JavaScript to run the calculator.</noscript>
+    <p class="note">The calculation assumes a single outcome and uses the probability you enter. It does not estimate that probability or model risk across several bets.</p>
+  </main>
+</body>
+</html>
