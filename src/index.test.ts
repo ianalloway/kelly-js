@@ -1823,3 +1823,72 @@ describe('drawdownPeriods', () => {
     expect(() => drawdownPeriods([settled(-1, 'loss')])).toThrow(RangeError);
   });
 });
+
+describe('American odds between -100 and +100', () => {
+  // No real price lies strictly inside (-100, +100). These used to be accepted
+  // and read as the other side of the market: -50 became decimal 3.0 (+200) and
+  // +50 became decimal 1.5 (-200).
+  const impossible = [-99.99, -50, -1, 1, 50, 99.99];
+
+  const callers: Array<[string, (odds: number) => unknown]> = [
+    ['impliedProb', (odds) => impliedProb(odds)],
+    ['toDecimal', (odds) => toDecimal(odds)],
+    ['convertOdds', (odds) => convertOdds(odds)],
+    ['convertOdds (opposite side)', (odds) => convertOdds(-110, odds)],
+    ['removeMarketVig', (odds) => removeMarketVig([-110, odds, 300])],
+    ['removeVig', (odds) => removeVig(-110, odds)],
+    ['kelly', (odds) => kelly(0.55, odds)],
+    ['kellyPortfolio', (odds) => kellyPortfolio([{ winProbability: 0.55, americanOdds: odds }])],
+    ['kellyParlay', (odds) => kellyParlay([{ probability: 0.55, americanOdds: odds }])],
+    ['kellyGrowthRate', (odds) => kellyGrowthRate(0.55, odds, 0.5)],
+    ['expectedValue', (odds) => expectedValue(0.55, odds)],
+    ['minEdge', (odds) => minEdge(odds)],
+    ['stakeForTargetProfit', (odds) => stakeForTargetProfit(odds, 100)],
+    ['clv (open)', (odds) => clv(odds, -110)],
+    ['clv (close)', (odds) => clv(-110, odds)],
+    ['clvSummary', (odds) => clvSummary([{ openLine: odds, closeLine: -110 }])],
+    ['clvByBook', (odds) => clvByBook([{ book: 'A', openLine: -110, closeLine: odds }])],
+    ['rollingClvSummary', (odds) => rollingClvSummary([{ openLine: odds, closeLine: -110 }], 1)],
+    ['betPnL', (odds) => betPnL(10, odds, 'win')],
+    ['bankrollStats', (odds) => bankrollStats([{ stake: 10, americanOdds: odds, result: 'win' }])],
+    ['drawdownPeriods', (odds) => drawdownPeriods([{ stake: 10, americanOdds: odds, result: 'win' }])],
+    ['arbitrage', (odds) => arbitrage(odds, 150)],
+    ['parlayAnalysis', (odds) => parlayAnalysis([{ americanOdds: odds }])],
+    ['parlayAnalysis (opposite side)', (odds) => parlayAnalysis([{ americanOdds: -110, oppOdds: odds }])],
+    ['simulateGrowth', (odds) => simulateGrowth(0.55, odds, 10, 10, 1000, 0.5, 1)],
+    ['lineShop', (odds) => lineShop([{ book: 'A', odds: -110 }, { book: 'B', odds }])],
+    ['marketConsensus', (odds) => marketConsensus([{ book: 'A', side1Odds: -110, side2Odds: odds }])],
+    ['dutching', (odds) => dutching([{ label: 'A', americanOdds: 300 }, { label: 'B', americanOdds: odds }])],
+    ['hedgeBet (original)', (odds) => hedgeBet(100, odds, -110)],
+    ['hedgeBet (hedge)', (odds) => hedgeBet(100, 200, odds)],
+  ];
+
+  it.each(callers)('%s rejects them', (_name, call) => {
+    for (const odds of impossible) {
+      expect(() => call(odds), `odds ${odds}`).toThrow(RangeError);
+    }
+  });
+
+  it.each(callers)('%s still accepts -100, +100 and ordinary prices', (_name, call) => {
+    for (const odds of [-100, 100, -110, 150]) {
+      expect(() => call(odds), `odds ${odds}`).not.toThrow();
+    }
+  });
+
+  it('reads -100 and +100 as the same even-money price', () => {
+    expect(impliedProb(-100)).toBe(0.5);
+    expect(impliedProb(100)).toBe(0.5);
+    expect(toDecimal(-100)).toBe(2);
+    expect(toDecimal(100)).toBe(2);
+  });
+
+  it('checks the price on settled losses and pushes, not only wins', () => {
+    for (const result of ['win', 'loss', 'push'] as const) {
+      for (const odds of [0, -50, 50, Number.NaN, Number.POSITIVE_INFINITY]) {
+        expect(() => betPnL(10, odds, result), `${result} at ${odds}`).toThrow(RangeError);
+      }
+    }
+    expect(() => bankrollStats([{ stake: 10, americanOdds: 0, result: 'loss' }])).toThrow(RangeError);
+    expect(() => drawdownPeriods([{ stake: 10, americanOdds: -50, result: 'push' }])).toThrow(RangeError);
+  });
+});
