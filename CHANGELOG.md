@@ -3,19 +3,40 @@
 Notable changes to `@ianalloway/kelly-js`. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [1.3.0] - Unreleased
+
+**Upgrading from 1.2.0?** Check imported lines and settled bet journals for
+placeholder odds such as `0`. Supply the original American price or flag the
+record for correction before calculating results. Both `-100` and `+100`
+represent even money (decimal odds of `2`).
+
+### Added
+
+- `removeMarketVig(odds)` returns vig and fair probabilities for markets with
+  two or more outcomes, in the same order as the input prices.
+- `clvByBook(bets)` groups closing-line value by sportsbook and reports each
+  book's average CLV, beat-close rate, verdict, and bet count.
+- `drawdownPeriods(bets, startingBankroll?)` tracks the peak, trough, and
+  recovery of each drawdown in settlement order. The exported
+  `DrawdownPeriod` type uses `recoveredAfterBet: null` for an open drawdown.
 
 ### Fixed
 
-- American odds strictly between -100 and +100 now throw a `RangeError`
-  wherever American odds are accepted. No real price falls in that range, and
-  the conversions used to read such a value as the other side of the market:
-  `toDecimal(-50)` returned `3` (a +200 underdog), so `kelly(0.6, -50)`
-  recommended staking 40% of the bankroll at +80% EV. Even money is still
-  accepted as either `+100` or `-100`.
-- `betPnL()`, and so `bankrollStats()` and `drawdownPeriods()`, now checks the
-  odds of losses and pushes as well as wins. Before, a loss or push at odds of
-  `0`, `NaN` or `50` was accepted.
+- Calculations now throw `RangeError` when they process American odds that
+  are non-finite or strictly between `-100` and `+100`. For example,
+  `toDecimal(-50)` previously returned `3`, the decimal price for `+200`.
+- `betPnL()` validates odds on wins, losses, and pushes. A loss or push with
+  odds such as `0`, `NaN`, or `50` now raises `RangeError`, including when
+  processed by `bankrollStats()` or `drawdownPeriods()`.
+- `kellyPortfolio()` rounds fractions and allocates cents across bets to keep
+  the combined stake within the exposure cap. Individual stakes can change.
+  The cap must be finite and between 0 and 1 inclusive, multipliers must be
+  finite and nonnegative, and dollar allocations must fit in safe integer cents.
+
+### Performance
+
+- `simultaneousKelly()` stops the exact solver's search earlier once further
+  adjustments are below the precision of the reported allocations.
 
 ## [1.2.0] - 2026-09-29
 
